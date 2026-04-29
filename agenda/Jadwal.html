@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jadwal Harian </title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg: #f5f3ef; --surface: #ffffff; --surface2: #f0ede8;
+        --border: #e2ddd8; --border2: #ccc8c3; --text: #1c1a18;
+        --text2: #6b6560; --text3: #a09a94; --accent: #1d9e75;
+        --accent-light: #e1f5ee; --radius: 12px; --radius-sm: 8px;
+        --text-header: #2b8a5e; 
+      }
+
+      [data-theme="dark"] {
+        --bg: #121614; 
+        --surface: #1a201d; 
+        --surface2: #242c28; 
+        --border: #2f3834; 
+        --border2: #3f4a45;
+        --text: #e4e7e5; 
+        --text2: #9ba39f; 
+        --text3: #6b7571;
+        --accent: #2bb385; 
+        --accent-light: #15382b; 
+        --text-header: #a2f2a2; 
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg); color: var(--text);
+        min-height: 100vh; transition: 0.3s;
+      }
+
+      .layout { display: flex; min-height: 100vh; }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 260px; min-width: 260px; background: var(--surface);
+        border-right: 1px solid var(--border); display: flex;
+        flex-direction: column; padding: 2rem 1.5rem; position: sticky;
+        top: 0; height: 100vh; overflow-y: auto;
+      }
+
+      .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 2.5rem; }
+      .brand h1 { font-family: "Playfair Display", serif; font-size: 18px; color: var(--text-header) !important; }
+
+      .filter-btn {
+        display: flex; align-items: center; gap: 10px; width: 100%;
+        padding: 8px 12px; border: none; background: none;
+        border-radius: var(--radius-sm); cursor: pointer; font-size: 14px;
+        color: var(--text2); text-align: left; transition: 0.15s; margin-bottom: 2px;
+      }
+      .filter-btn:hover { background: var(--surface2); }
+      .filter-btn.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+
+      /* TOGGLE SWITCH */
+      .sidebar-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
+      .theme-switch-wrapper {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 12px; background: var(--surface2);
+        border-radius: var(--radius); border: 1px solid var(--border);
+      }
+      .switch { position: relative; display: inline-block; width: 44px; height: 22px; }
+      .switch input { opacity: 0; width: 0; height: 0; }
+      .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border2); transition: .4s; border-radius: 34px; }
+      .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+      input:checked + .slider { background-color: var(--accent); }
+      input:checked + .slider:before { transform: translateX(22px); }
+
+      /* MAIN */
+      .main { flex: 1; padding: 2.5rem 2rem; max-width: 780px; }
+      .top-bar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; }
+      .date-info h2 { font-family: "Playfair Display", serif; font-size: 28px; color: var(--text-header) !important; line-height: 1.1; }
+      .date-info p#dateSubtitle { font-size: 13px; color: var(--text-header); opacity: 0.8; margin-top: 4px; }
+
+      /* TAB NAVIGATION */
+      .view-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+      .tab-btn { background: none; border: none; padding: 8px 16px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text2); border-radius: 20px; transition: 0.2s; }
+      
+      /* PERBAIKAN WARNA TOMBOL TAB AKTIF DI SINI */
+      .tab-btn.active { 
+        background: var(--text); 
+        color: var(--bg); /* Menggunakan variabel background agar selalu kontras dengan warna teks */
+        font-weight: 600; 
+      }
+
+      /* TODAY BUTTON */
+      .today-btn {
+        font-size: 12px; font-weight: 600; padding: 6px 16px; border-radius: 20px;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--text); cursor: pointer; transition: 0.2s;
+        margin-left: 10px;
+      }
+      .today-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+
+      /* SLOT */
+      .slot { display: flex; align-items: stretch; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 8px; cursor: grab; }
+      .slot.dragging { opacity: 0.4; border: 2px dashed var(--accent); }
+      .slot.done { opacity: 0.45; }
+      .slot-time { width: 82px; background: var(--surface2); border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 8px; font-size: 13px; }
+      .slot-body { flex: 1; padding: 13px 16px; display: flex; align-items: center; gap: 12px; }
+      .slot-line { width: 3px; border-radius: 2px; align-self: stretch; }
+      .slot-info { flex: 1; }
+      .slot-title.done-text { text-decoration: line-through; color: var(--text3); } 
+
+      /* CALENDAR GRID */
+      .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; background: var(--surface); padding: 15px; border-radius: var(--radius); border: 1px solid var(--border); }
+      .cal-day-head { text-align: center; font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; padding-bottom: 10px; }
+      .cal-cell { aspect-ratio: 1/1; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: 0.2s; background: var(--bg); }
+      .cal-cell:hover { background: var(--surface2); border-color: var(--accent); }
+      .cal-cell.today { border: 2px solid var(--accent); background: var(--accent-light); }
+      .cal-num { font-size: 12px; font-weight: 700; }
+
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2rem; }
+      .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
+      .stat-num { font-size: 24px; font-weight: 500; }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand"><div style="background:var(--accent); padding:5px; border-radius:8px;">🗓️</div><h1>Jadwal Ku</h1></div>
+        <div class="nav-label">Filter</div>
+        <div id="filterContainer">
+          <button class="filter-btn active" onclick="setFilter('semua', this)"><span>●</span> Semua <span id="cnt-semua" style="margin-left:auto">0</span></button>
+        </div>
+        <div class="nav-label">Sistem</div>
+        <button class="filter-btn" onclick="exportData()">📥 Ekspor Data</button>
+        <button class="filter-btn" onclick="document.getElementById('importFile').click()">📤 Impor Data</button>
+        <input type="file" id="importFile" style="display: none" onchange="importData(event)" />
+        <div class="sidebar-footer">
+          <div class="theme-switch-wrapper"><span class="theme-switch-label" id="themeLabel">☀️ Terang</span><label class="switch"><input type="checkbox" id="themeCheckbox" onclick="toggleTheme()"><span class="slider"></span></label></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="top-bar">
+          <div class="date-info">
+            <h2 id="dateHeading">...</h2>
+            <p id="dateSubtitle"></p>
+            <div style="display:flex; align-items:center; margin-top:10px;">
+              <button class="today-btn" style="margin-left:0; margin-right:10px;" onclick="changeDay(-1)">‹</button>
+              <div id="dayDots" style="display:flex; gap:10px;"></div>
+              <button class="today-btn" onclick="changeDay(1)">›</button>
+              <button class="today-btn" onclick="goToday()">Hari ini</button>
+            </div>
+          </div>
+          <div class="progress-wrap" style="text-align:right">
+            <div id="progressLabel" style="font-size:12px; margin-bottom:5px;">0/0 Selesai</div>
+            <div style="width:120px; height:4px; background:var(--border); border-radius:2px;"><div id="progressBar" style="width:0%; height:100%; background:var(--accent); transition:0.3s;"></div></div>
+          </div>
+        </div>
+
+        <div class="view-tabs">
+          <button class="tab-btn active" id="tabDaily" onclick="switchView('daily')">Harian</button>
+          <button class="tab-btn" id="tabMonthly" onclick="switchView('monthly')">Bulanan</button>
+        </div>
+
+        <div id="dailyView">
+          <div class="stats">
+            <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div style="font-size:12px; color:var(--text2)">Total</div></div>
+            <div class="stat-card"><div class="stat-num" style="color:var(--accent)" id="statDone">0</div><div style="font-size:12px; color:var(--text2)">Selesai</div></div>
+            <div class="stat-card"><div class="stat-num" id="statRem">0</div><div style="font-size:12px; color:var(--text2)">Tersisa</div></div>
+          </div>
+          <div id="slotList"></div>
+          <div class="add-section" style="background:var(--surface); border:1px solid var(--border); padding:1.5rem; border-radius:var(--radius); margin-top:2rem;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+              <input type="text" id="inTitle" placeholder="Nama kegiatan..." style="grid-column:1/-1; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--text);">
+              <input type="time" id="inTime" value="08:00" style="padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--text);">
+              <input type="number" id="inDur" value="60" style="padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--text);">
+              <select id="inCat" style="grid-column:1/-1; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--text);"></select>
+              <div style="grid-column:1/-1; font-size:13px;"><input type="checkbox" id="inRecur"> Ulangi setiap minggu</div>
+            </div>
+            <button class="submit-btn" style="width:100%; margin-top:15px; padding:10px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer;" onclick="addSlot()">+ Tambahkan Kegiatan</button>
+          </div>
+        </div>
+
+        <div id="monthlyView" style="display: none;">
+          <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+            <h3 id="calMonthTitle" style="margin: 0; color: var(--text-header);">April 2026</h3>
+            <div style="display: flex; gap: 8px;">
+              <button class="today-btn" style="margin: 0; width: 30px; padding: 6px 0;" onclick="changeCalendarMonth(-1)">‹</button>
+              <button class="today-btn" style="margin: 0; width: 30px; padding: 6px 0;" onclick="changeCalendarMonth(1)">›</button>
+              <button class="today-btn" style="margin: 0;" onclick="resetCalendarMonth()">Bulan Ini</button>
+            </div>
+          </div>
+          
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const CATS = { kerja: { color: "#378ADD", label: "Kerja" }, pribadi: { color: "#D85A30", label: "Pribadi" }, kesehatan: { color: "#1D9E75", label: "Kesehatan" }, belajar: { color: "#7F77DD", label: "Belajar" } };
+      let allSlots = JSON.parse(localStorage.getItem('agendaDB')) || {};
+      let currentOffset = 0, activeFilter = "semua", isDark = false;
+      let calendarDate = new Date();
+
+      function init() {
+        const filterContainer = document.getElementById('filterContainer'), selectCat = document.getElementById('inCat');
+        Object.keys(CATS).forEach(k => {
+          filterContainer.innerHTML += `<button class="filter-btn" onclick="setFilter('${k}', this)"><span style="color:${CATS[k].color}">●</span> ${CATS[k].label} <span id="cnt-${k}" style="margin-left:auto">0</span></button>`;
+          selectCat.innerHTML += `<option value="${k}">${CATS[k].label}</option>`;
+        });
+        const savedTheme = localStorage.getItem('themePref');
+        if (savedTheme === 'dark') { document.getElementById("themeCheckbox").checked = true; toggleTheme(); }
+        updateDateInfo(); render();
+      }
+
+      function switchView(view) {
+        document.getElementById('dailyView').style.display = view === 'daily' ? 'block' : 'none';
+        document.getElementById('monthlyView').style.display = view === 'monthly' ? 'block' : 'none';
+        document.getElementById('tabDaily').classList.toggle('active', view === 'daily');
+        document.getElementById('tabMonthly').classList.toggle('active', view === 'monthly');
+        
+        if(view === 'monthly') {
+          calendarDate = getDateForOffset(currentOffset);
+          renderCalendar();
+        }
+      }
+
+      function toggleTheme() {
+        isDark = document.getElementById("themeCheckbox").checked;
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "");
+        document.getElementById("themeLabel").textContent = isDark ? "🌙 Gelap" : "☀️ Terang";
+        localStorage.setItem('themePref', isDark ? 'dark' : 'light');
+      }
+
+      function changeCalendarMonth(dir) {
+        calendarDate.setMonth(calendarDate.getMonth() + dir);
+        renderCalendar();
+      }
+
+      function resetCalendarMonth() {
+        calendarDate = new Date(); 
+        renderCalendar();
+      }
+
+      function renderCalendar() {
+        const grid = document.getElementById("calendarGrid");
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth();
+        
+        document.getElementById("calMonthTitle").textContent = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(calendarDate);
+        
+        let html = ["MIN", "SEN", "SEL", "RAB", "KAM", "JUM", "SAB"].map(d => `<div class="cal-day-head">${d}</div>`).join("");
+        
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const today = new Date(); 
+
+        for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell" style="opacity:0.2;"></div>`;
+        
+        for (let d = 1; d <= daysInMonth; d++) {
+          const isTodayReal = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+          
+          html += `<div class="cal-cell ${isTodayReal?'today':''}" onclick="jumpToCalendarDate(${year}, ${month}, ${d})">
+                    <span class="cal-num">${d}</span>
+                  </div>`;
+        }
+        grid.innerHTML = html;
+      }
+
+      function jumpToCalendarDate(y, m, d) {
+        const targetDate = new Date(y, m, d);
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        targetDate.setHours(0,0,0,0);
+        
+        currentOffset = Math.round((targetDate - today) / (1000 * 60 * 60 * 24));
+        updateDateInfo();
+        switchView('daily');
+        render();
+      }
+
+      function render() {
+        const list = document.getElementById("slotList"), key = String(currentOffset);
+        const slots = [...(allSlots[key] || []), ...(allSlots["recur_" + getDateForOffset(currentOffset).getDay()] || [])];
+        const filtered = activeFilter === "semua" ? slots : slots.filter(s => s.cat === activeFilter);
+        const sorted = filtered.sort((a,b) => a.time.localeCompare(b.time));
+
+        list.innerHTML = sorted.length ? sorted.map(s => `
+          <div class="slot ${s.done?'done':''}" draggable="true" ondragstart="this.classList.add('dragging')" ondragend="this.classList.remove('dragging')">
+            <div class="slot-time"><b>${s.time}</b><small>${s.dur}m</small></div>
+            <div class="slot-body">
+              <div class="slot-line" style="background:${CATS[s.cat].color}"></div>
+              <div class="slot-info"><div class="slot-title ${s.done?'done-text':''}">${s.title} ${s.isRecur?'🔄':''}</div></div>
+              <button style="background:none; border:none; cursor:pointer;" onclick="toggleDone(${s.id}, ${!!s.isRecur})">${s.done?'✅':'⭕'}</button>
+              <button style="background:none; border:none; cursor:pointer;" onclick="removeSlot(${s.id}, ${!!s.isRecur})">🗑️</button>
+            </div>
+          </div>`).join("") : `<div style="text-align:center; padding:40px; color:var(--text3); border:1px dashed var(--border); border-radius:12px;">Kosong.</div>`;
+        
+        updateStats(slots); renderDots(); initDragAndDrop();
+      }
+
+      function addSlot() {
+        const title = document.getElementById("inTitle").value.trim(), isRecur = document.getElementById("inRecur").checked;
+        if(!title) return;
+        const newSlot = { id: Date.now(), time: document.getElementById("inTime").value, dur: document.getElementById("inDur").value, cat: document.getElementById("inCat").value, title, done: false, isRecur };
+        const key = isRecur ? "recur_" + getDateForOffset(currentOffset).getDay() : String(currentOffset);
+        if(!allSlots[key]) allSlots[key] = [];
+        allSlots[key].push(newSlot);
+        localStorage.setItem('agendaDB', JSON.stringify(allSlots));
+        document.getElementById("inTitle").value = ""; render();
+      }
+
+      function toggleDone(id, isRecur) {
+        const key = isRecur ? "recur_" + getDateForOffset(currentOffset).getDay() : String(currentOffset);
+        const s = allSlots[key].find(x => x.id === id);
+        if(s) s.done = !s.done;
+        localStorage.setItem('agendaDB', JSON.stringify(allSlots)); render();
+      }
+
+      function removeSlot(id, isRecur) {
+        const key = isRecur ? "recur_" + getDateForOffset(currentOffset).getDay() : String(currentOffset);
+        allSlots[key] = allSlots[key].filter(x => x.id !== id);
+        localStorage.setItem('agendaDB', JSON.stringify(allSlots)); render();
+      }
+
+      function updateStats(slots) {
+        const done = slots.filter(s => s.done).length;
+        document.getElementById("statTotal").textContent = slots.length;
+        document.getElementById("statDone").textContent = done;
+        document.getElementById("statRem").textContent = slots.length - done;
+        document.getElementById("progressBar").style.width = (done/slots.length*100 || 0) + "%";
+        document.getElementById("progressLabel").textContent = `${done}/${slots.length} Selesai`;
+        document.getElementById("cnt-semua").textContent = slots.length;
+        Object.keys(CATS).forEach(k => { document.getElementById("cnt-"+k).textContent = slots.filter(s => s.cat === k).length; });
+      }
+
+      function getDateForOffset(offset) { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + offset); return d; }
+      
+      function updateDateInfo() {
+        const d = getDateForOffset(currentOffset);
+        document.getElementById("dateHeading").textContent = new Intl.DateTimeFormat('id-ID', {weekday:'long', day:'numeric', month:'long'}).format(d);
+        document.getElementById("dateSubtitle").textContent = d.getFullYear();
+      }
+
+      function renderDots() {
+        const container = document.getElementById("dayDots");
+        container.innerHTML = [-1, 0, 1].map(i => {
+          const d = getDateForOffset(currentOffset + i);
+          return `<div onclick="jumpTo(${currentOffset + i})" style="cursor:pointer; text-align:center; padding:5px; border-radius:8px; ${i===0?'background:var(--accent); color:white;':''}">
+            <div style="font-size:10px;">${["Min","Sen","Sel","Rab","Kam","Jum","Sab"][d.getDay()]}</div>
+            <div style="font-weight:bold;">${d.getDate()}</div>
+          </div>`;
+        }).join("");
+      }
+
+      function jumpTo(o) { currentOffset = o; updateDateInfo(); render(); }
+      function changeDay(d) { currentOffset += d; updateDateInfo(); render(); }
+      function goToday() { currentOffset = 0; updateDateInfo(); render(); }
+      
+      function setFilter(f, btn) { activeFilter = f; document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); render(); }
+      function exportData() { const blob = new Blob([JSON.stringify(allSlots)], {type: 'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'agenda.json'; a.click(); }
+      function importData(e) { const reader = new FileReader(); reader.onload = (ev) => { allSlots = JSON.parse(ev.target.result); localStorage.setItem('agendaDB', JSON.stringify(allSlots)); render(); }; reader.readAsText(e.target.files[0]); }
+      
+      function initDragAndDrop() {
+        const list = document.getElementById('slotList');
+        list.addEventListener('dragover', e => {
+          e.preventDefault();
+          const dragging = document.querySelector('.dragging');
+          if(!dragging) return;
+          const afterElement = [...list.querySelectorAll('.slot:not(.dragging)')].reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = e.clientY - box.top - box.height / 2;
+            return offset < 0 && offset > closest.offset ? { offset: offset, element: child } : closest;
+          }, { offset: Number.NEGATIVE_INFINITY }).element;
+          if (afterElement == null) list.appendChild(dragging);
+          else list.insertBefore(dragging, afterElement);
+        });
+      }
+
+      init();
+    </script>
+  </body>
+</html>
