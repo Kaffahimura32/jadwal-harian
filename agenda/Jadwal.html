@@ -33,17 +33,32 @@
       body {
         font-family: "DM Sans", sans-serif;
         background: var(--bg); color: var(--text);
-        min-height: 100vh; transition: 0.3s;
+        min-height: 100vh; transition: background-color 0.3s, color 0.3s;
       }
 
       .layout { display: flex; min-height: 100vh; }
+
+      /* SIDEBAR OVERLAY (Khusus Mobile) */
+      .sidebar-overlay {
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.5); z-index: 999;
+        opacity: 0; visibility: hidden; transition: 0.3s ease;
+      }
+      .sidebar-overlay.active { opacity: 1; visibility: visible; }
 
       /* SIDEBAR */
       .sidebar {
         width: 260px; min-width: 260px; background: var(--surface);
         border-right: 1px solid var(--border); display: flex;
         flex-direction: column; padding: 2rem 1.5rem; position: sticky;
-        top: 0; height: 100vh; overflow-y: auto;
+        top: 0; height: 100vh; overflow-y: auto; transition: 0.3s ease;
+      }
+
+      .close-sidebar-btn {
+        display: none; position: absolute; top: 20px; right: 15px;
+        background: var(--surface2); border: none; width: 32px; height: 32px;
+        border-radius: 50%; font-size: 14px; color: var(--text);
+        cursor: pointer; align-items: center; justify-content: center;
       }
 
       .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 2.5rem; }
@@ -76,6 +91,13 @@
 
       /* MAIN */
       .main { flex: 1; padding: 2.5rem 2rem; max-width: 780px; margin: 0 auto; width: 100%; }
+      
+      /* HAMBURGER BTN */
+      .hamburger-btn {
+        display: none; background: none; border: none; font-size: 24px;
+        color: var(--text); cursor: pointer; padding: 0; margin-right: 15px; margin-top: 5px;
+      }
+
       .top-bar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; }
       .date-info h2 { font-family: "Playfair Display", serif; font-size: 28px; color: var(--text-header) !important; line-height: 1.1; margin-bottom: 4px; }
       .date-info p#dateSubtitle { font-size: 13px; color: var(--text-header); opacity: 0.8; margin-top: 0; }
@@ -83,20 +105,19 @@
       /* TAB NAVIGATION */
       .view-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
       .tab-btn { background: none; border: none; padding: 8px 16px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text2); border-radius: 20px; transition: 0.2s; }
-      .tab-btn.active { 
-        background: var(--text); 
-        color: var(--bg); 
-        font-weight: 600; 
-      }
+      .tab-btn.active { background: var(--text); color: var(--bg); font-weight: 600; }
 
       /* TODAY BUTTON */
       .today-btn {
         font-size: 12px; font-weight: 600; padding: 6px 16px; border-radius: 20px;
         border: 1px solid var(--border); background: var(--surface);
-        color: var(--text); cursor: pointer; transition: 0.2s;
-        margin-left: 10px;
+        color: var(--text); cursor: pointer; transition: 0.2s; margin-left: 10px;
       }
       .today-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+
+      /* WEATHER EDIT BUTTON SVG */
+      .weather-edit-btn { background: none; border: none; cursor: pointer; margin-left: 4px; color: var(--text3); padding: 2px; display: flex; align-items: center; transition: 0.2s; }
+      .weather-edit-btn:hover { color: var(--accent); transform: scale(1.1); }
 
       /* SLOT */
       .slot { display: flex; align-items: stretch; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 8px; cursor: grab; }
@@ -123,38 +144,24 @@
       .stat-num { font-size: 24px; font-weight: 500; }
 
       /* =========================================
-         RESPONSIVE STYLES (MOBILE) 
+         RESPONSIVE STYLES (MOBILE) - SIDEBAR GESER
          ========================================= */
       @media (max-width: 768px) {
         .layout { flex-direction: column; }
         
+        .hamburger-btn { display: block; }
+        .close-sidebar-btn { display: flex; }
+        
         .sidebar {
-          width: 100%; min-width: 100%; height: auto; position: static;
-          padding: 1.25rem 1rem; border-right: none; border-bottom: 1px solid var(--border);
-          display: grid;
-          grid-template-columns: 1fr auto;
-          grid-template-rows: auto auto auto;
-          align-items: center;
-          gap: 10px;
+          position: fixed; left: -300px; width: 280px; z-index: 1000;
+          box-shadow: 2px 0 15px rgba(0,0,0,0.2);
         }
-        
-        .brand { grid-column: 1 / 2; grid-row: 1 / 2; margin-bottom: 0; }
-        .sidebar-footer { grid-column: 2 / 3; grid-row: 1 / 2; margin-top: 0; padding-top: 0; border-top: none; }
-        .nav-label { grid-column: 1 / 3; grid-row: 2 / 3; margin-bottom: 0; margin-top: 5px; }
-        
-        #filterContainer {
-          grid-column: 1 / 3; grid-row: 3 / 4;
-          display: flex; overflow-x: auto; gap: 8px; padding-bottom: 5px;
-          scrollbar-width: none; 
-        }
-        #filterContainer::-webkit-scrollbar { display: none; } 
-        
-        .filter-btn { width: auto; white-space: nowrap; margin-bottom: 0; flex-shrink: 0; }
+        .sidebar.open { left: 0; }
         
         .main { padding: 1.5rem 1rem; }
         
         .top-bar { flex-direction: column; gap: 1.25rem; align-items: stretch; margin-bottom: 1.5rem; }
-        
+        .date-info-container { display: flex; align-items: flex-start; }
         .date-info h2 { font-size: 24px; }
         .date-controls { flex-wrap: wrap; gap: 10px; }
         
@@ -184,7 +191,11 @@
   </head>
   <body>
     <div class="layout">
+      <!-- OVERLAY GELAP SAAT SIDEBAR TERBUKA -->
+      <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
       <aside class="sidebar">
+        <button class="close-sidebar-btn" onclick="toggleSidebar()">✖</button>
         <div class="brand"><div style="background:var(--accent); padding:5px; border-radius:8px;">🗓️</div><h1>Jadwal Harian Ku</h1></div>
         <div class="nav-label">Filter</div>
         <div id="filterContainer">
@@ -198,20 +209,42 @@
 
       <main class="main">
         <div class="top-bar">
-          <div class="date-info">
-            <h2 id="dateHeading">...</h2>
-            <p id="dateSubtitle"></p>
-            
-            <!-- WIDGET CUACA -->
-            <div id="weatherWidget" style="margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--text2);">
-              <span id="weatherIcon" style="font-size: 16px;">🔄</span> <span id="weatherText">Memuat Cuaca...</span>
-            </div>
+          <div class="date-info-container">
+            <!-- TOMBOL HAMBURGER UNTUK HP -->
+            <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+            <div class="date-info">
+              <h2 id="dateHeading">...</h2>
+              <p id="dateSubtitle"></p>
+              
+              <!-- WIDGET CUACA -->
+              <div id="weatherWidget" style="margin-top: 8px; display: inline-flex; align-items: center; background: var(--surface); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--text2); min-height: 34px;">
+                
+                <div id="weatherDisplay" style="display:inline-flex; align-items:center; gap:6px;">
+                  <span id="weatherIcon" style="font-size: 16px;">🔄</span> 
+                  <span id="weatherText">Memuat Cuaca...</span>
+                  <button class="weather-edit-btn" onclick="toggleCityInput(true)" title="Ubah Lokasi Kota">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                      <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                  </button>
+                </div>
 
-            <div class="date-controls" style="display:flex; align-items:center; margin-top:12px; gap:8px;">
-              <button class="today-btn" onclick="changeDay(-1)">‹</button>
-              <div id="dayDots" style="display:flex; gap:8px;"></div>
-              <button class="today-btn" onclick="changeDay(1)">›</button>
-              <button class="today-btn" onclick="goToday()">Hari ini</button>
+                <div id="weatherInputContainer" style="display:none; align-items:center; gap:6px;">
+                  <!-- DITAMBAHKAN ONKEYPRESS DI SINI -->
+                  <input type="text" id="inlineCityInput" placeholder="Ketik nama kota..." style="padding:4px 8px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:12px; width:130px; outline:none; font-family:inherit;" onkeypress="if(event.key === 'Enter') updateCityFromInline()">
+                  <button onclick="updateCityFromInline()" style="background:var(--accent); color:white; border:none; border-radius:12px; padding:4px 10px; cursor:pointer; font-size:12px; font-family:inherit; font-weight:600;">Cari</button>
+                  <button onclick="toggleCityInput(false)" style="background:none; border:none; cursor:pointer; font-size:14px; color:var(--text3); padding:0;" title="Batal">✖</button>
+                </div>
+
+              </div>
+
+              <div class="date-controls" style="display:flex; align-items:center; margin-top:12px; gap:8px;">
+                <button class="today-btn" style="margin-left:0;" onclick="changeDay(-1)">‹</button>
+                <div id="dayDots" style="display:flex; gap:8px;"></div>
+                <button class="today-btn" onclick="changeDay(1)">›</button>
+                <button class="today-btn" onclick="goToday()">Hari ini</button>
+              </div>
             </div>
           </div>
           <div class="progress-wrap" style="text-align:right">
@@ -240,7 +273,6 @@
               <select id="inCat" style="grid-column:1/-1; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--text);"></select>
               <div style="grid-column:1/-1; font-size:13px;"><input type="checkbox" id="inRecur"> Ulangi setiap minggu</div>
             </div>
-            <!-- TOMBOL SUBMIT (bisa berubah jadi tombol Edit) -->
             <button id="submitBtn" class="submit-btn" style="width:100%; margin-top:15px; padding:10px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; transition:0.3s;" onclick="addOrUpdateSlot()">+ Tambahkan Kegiatan</button>
             <button id="cancelEditBtn" style="display:none; width:100%; margin-top:8px; padding:10px; background:transparent; color:var(--text2); border:1px solid var(--border); border-radius:8px; cursor:pointer; font-weight:600;" onclick="cancelEdit()">Batalkan Edit</button>
           </div>
@@ -267,7 +299,10 @@
       let currentOffset = 0, activeFilter = "semua", isDark = false;
       let calendarDate = new Date();
       
-      // State untuk fungsi Edit
+      let userCity = localStorage.getItem('userCity') || "Jakarta";
+      let userLat = localStorage.getItem('userLat') || "-6.2088";
+      let userLon = localStorage.getItem('userLon') || "106.8456";
+
       let editingId = null;
       let editingIsRecur = false;
       let editingDoneStatus = false;
@@ -283,19 +318,34 @@
         
         updateDateInfo(); 
         render();
-        fetchWeather(); // Panggil API Cuaca saat inisialisasi
+        fetchWeather(); 
       }
 
-      // === FUNGSI API CUACA (Open-Meteo) ===
+      function toggleSidebar() {
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.querySelector('.sidebar-overlay');
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('active');
+      }
+
+      function setFilter(f, btn) { 
+        activeFilter = f; 
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active")); 
+        btn.classList.add("active"); 
+        render(); 
+        
+        if(window.innerWidth <= 768) {
+          toggleSidebar();
+        }
+      }
+
       async function fetchWeather() {
         try {
-          // Menarik data cuaca (contoh koordinat default: Jakarta)
-          const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.2088&longitude=106.8456&current_weather=true');
+          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${userLat}&longitude=${userLon}&current_weather=true`);
           const data = await res.json();
           const temp = data.current_weather.temperature;
           const code = data.current_weather.weathercode;
           
-          // Menerjemahkan kode WMO ke Emoji
           let icon = "🌤️";
           if(code === 0) icon = "☀️";
           else if(code > 0 && code <= 3) icon = "⛅";
@@ -304,10 +354,56 @@
           else if(code >= 95) icon = "⛈️";
 
           document.getElementById('weatherIcon').textContent = icon;
-          document.getElementById('weatherText').textContent = `${temp}°C (Jakarta)`;
+          document.getElementById('weatherText').textContent = `${temp}°C (${userCity})`;
         } catch (error) {
           document.getElementById('weatherIcon').textContent = "⚠️";
           document.getElementById('weatherText').textContent = "Gagal memuat cuaca";
+        }
+      }
+
+      function toggleCityInput(show) {
+        document.getElementById("weatherDisplay").style.display = show ? "none" : "inline-flex";
+        document.getElementById("weatherInputContainer").style.display = show ? "inline-flex" : "none";
+        if(show) {
+          const input = document.getElementById("inlineCityInput");
+          input.value = userCity;
+          input.focus();
+        }
+      }
+
+      async function updateCityFromInline() {
+        const cityInput = document.getElementById("inlineCityInput").value.trim();
+        if(!cityInput) {
+          toggleCityInput(false);
+          return;
+        }
+        
+        toggleCityInput(false);
+        document.getElementById('weatherIcon').textContent = "🔄";
+        document.getElementById('weatherText').textContent = "Mencari...";
+        
+        try {
+          const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityInput)}&count=1&language=id&format=json`);
+          const geoData = await geoRes.json();
+          
+          if(geoData.results && geoData.results.length > 0) {
+            const loc = geoData.results[0];
+            userCity = loc.name;
+            userLat = loc.latitude;
+            userLon = loc.longitude;
+            
+            localStorage.setItem('userCity', userCity);
+            localStorage.setItem('userLat', userLat);
+            localStorage.setItem('userLon', userLon);
+            
+            fetchWeather();
+          } else {
+            alert("Maaf, kota '" + cityInput + "' tidak ditemukan di database cuaca.");
+            fetchWeather(); 
+          }
+        } catch (error) {
+          alert("Gagal terhubung ke server pencarian kota.");
+          fetchWeather();
         }
       }
 
@@ -399,7 +495,6 @@
             <div class="slot-body">
               <div class="slot-line" style="background:${CATS[s.cat].color}"></div>
               <div class="slot-info"><div class="slot-title ${s.done?'done-text':''}">${s.title} ${s.isRecur?'🔄':''}</div></div>
-              <!-- TOMBOL EDIT DITAMBAHKAN DI SINI -->
               <button class="action-btn" onclick="prepareEdit(${s.id}, ${!!s.isRecur})" title="Edit">✏️</button>
               <button class="action-btn" onclick="toggleDone(${s.id}, ${!!s.isRecur})" title="Selesai">${s.done?'✅':'⭕'}</button>
               <button class="action-btn" onclick="removeSlot(${s.id}, ${!!s.isRecur})" title="Hapus">🗑️</button>
@@ -409,7 +504,6 @@
         updateStats(slots); renderDots(); initDragAndDrop();
       }
 
-      // === LOGIKA FITUR EDIT ===
       function prepareEdit(id, isRecur) {
         const d = getDateForOffset(currentOffset);
         const key = isRecur ? "recur_" + d.getDay() : getDateKey(d);
@@ -417,26 +511,21 @@
         
         if(!targetSlot) return;
 
-        // Isi form dengan data kegiatan yang dipilih
         document.getElementById("inTitle").value = targetSlot.title;
         document.getElementById("inTime").value = targetSlot.time;
         document.getElementById("inDur").value = targetSlot.dur;
         document.getElementById("inCat").value = targetSlot.cat;
         document.getElementById("inRecur").checked = targetSlot.isRecur;
 
-        // Simpan state edit
         editingId = id;
         editingIsRecur = isRecur;
-        editingDoneStatus = targetSlot.done; // Ingat apakah tugas ini sudah selesai atau belum
+        editingDoneStatus = targetSlot.done; 
 
-        // Ubah tampilan tombol
         const btn = document.getElementById("submitBtn");
         btn.textContent = "💾 Simpan Perubahan";
-        btn.style.background = "#2b8a5e"; // Warna berubah saat mode edit
-        
+        btn.style.background = "#2b8a5e"; 
         document.getElementById("cancelEditBtn").style.display = "block";
 
-        // Scroll halus ke arah form agar fokus ke pengeditan
         document.querySelector('.add-section').scrollIntoView({ behavior: 'smooth' });
       }
 
@@ -460,26 +549,23 @@
         const d = getDateForOffset(currentOffset);
         
         if (editingId) {
-          // MODE EDIT: Hapus slot lama terlebih dahulu (berjaga-jaga jika status mingguan/isRecur berubah)
           const oldKey = editingIsRecur ? "recur_" + d.getDay() : getDateKey(d);
           allSlots[oldKey] = allSlots[oldKey].filter(x => x.id !== editingId);
 
-          // Masukkan data yang sudah diperbarui ke key yang sesuai
           const newKey = isRecur ? "recur_" + d.getDay() : getDateKey(d);
           if(!allSlots[newKey]) allSlots[newKey] = [];
           allSlots[newKey].push({
-            id: editingId, // Pertahankan ID unik yang lama
+            id: editingId, 
             time: document.getElementById("inTime").value,
             dur: document.getElementById("inDur").value,
             cat: document.getElementById("inCat").value,
             title: title,
-            done: editingDoneStatus, // Pertahankan status centangnya
+            done: editingDoneStatus, 
             isRecur: isRecur
           });
           
-          cancelEdit(); // Reset form dan tombol
+          cancelEdit(); 
         } else {
-          // MODE TAMBAH BARU
           const newSlot = { 
             id: Date.now(), 
             time: document.getElementById("inTime").value, 
@@ -548,8 +634,6 @@
       function jumpTo(o) { currentOffset = o; updateDateInfo(); render(); }
       function changeDay(d) { currentOffset += d; updateDateInfo(); render(); }
       function goToday() { currentOffset = 0; updateDateInfo(); render(); }
-      
-      function setFilter(f, btn) { activeFilter = f; document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); render(); }
       
       function initDragAndDrop() {
         const list = document.getElementById('slotList');
