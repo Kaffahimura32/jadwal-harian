@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jadwal Harian </title>
+    <title>Jadwal Harian Ku</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -48,6 +48,8 @@
 
       .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 2.5rem; }
       .brand h1 { font-family: "Playfair Display", serif; font-size: 18px; color: var(--text-header) !important; }
+      
+      .nav-label { font-size: 12px; font-weight: 700; color: var(--text3); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 0.5px; }
 
       .filter-btn {
         display: flex; align-items: center; gap: 10px; width: 100%;
@@ -73,19 +75,17 @@
       input:checked + .slider:before { transform: translateX(22px); }
 
       /* MAIN */
-      .main { flex: 1; padding: 2.5rem 2rem; max-width: 780px; }
+      .main { flex: 1; padding: 2.5rem 2rem; max-width: 780px; margin: 0 auto; width: 100%; }
       .top-bar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; }
-      .date-info h2 { font-family: "Playfair Display", serif; font-size: 28px; color: var(--text-header) !important; line-height: 1.1; }
-      .date-info p#dateSubtitle { font-size: 13px; color: var(--text-header); opacity: 0.8; margin-top: 4px; }
+      .date-info h2 { font-family: "Playfair Display", serif; font-size: 28px; color: var(--text-header) !important; line-height: 1.1; margin-bottom: 4px; }
+      .date-info p#dateSubtitle { font-size: 13px; color: var(--text-header); opacity: 0.8; margin-top: 0; }
 
       /* TAB NAVIGATION */
       .view-tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
       .tab-btn { background: none; border: none; padding: 8px 16px; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--text2); border-radius: 20px; transition: 0.2s; }
-      
-      /* PERBAIKAN WARNA TOMBOL TAB AKTIF DI SINI */
       .tab-btn.active { 
         background: var(--text); 
-        color: var(--bg); /* Menggunakan variabel background agar selalu kontras dengan warna teks */
+        color: var(--bg); 
         font-weight: 600; 
       }
 
@@ -107,6 +107,8 @@
       .slot-line { width: 3px; border-radius: 2px; align-self: stretch; }
       .slot-info { flex: 1; }
       .slot-title.done-text { text-decoration: line-through; color: var(--text3); } 
+      .action-btn { background:none; border:none; cursor:pointer; font-size: 16px; padding: 4px; transition: 0.2s; }
+      .action-btn:hover { opacity: 0.7; transform: scale(1.1); }
 
       /* CALENDAR GRID */
       .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; background: var(--surface); padding: 15px; border-radius: var(--radius); border: 1px solid var(--border); }
@@ -119,20 +121,76 @@
       .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 2rem; }
       .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
       .stat-num { font-size: 24px; font-weight: 500; }
+
+      /* =========================================
+         RESPONSIVE STYLES (MOBILE) 
+         ========================================= */
+      @media (max-width: 768px) {
+        .layout { flex-direction: column; }
+        
+        .sidebar {
+          width: 100%; min-width: 100%; height: auto; position: static;
+          padding: 1.25rem 1rem; border-right: none; border-bottom: 1px solid var(--border);
+          display: grid;
+          grid-template-columns: 1fr auto;
+          grid-template-rows: auto auto auto;
+          align-items: center;
+          gap: 10px;
+        }
+        
+        .brand { grid-column: 1 / 2; grid-row: 1 / 2; margin-bottom: 0; }
+        .sidebar-footer { grid-column: 2 / 3; grid-row: 1 / 2; margin-top: 0; padding-top: 0; border-top: none; }
+        .nav-label { grid-column: 1 / 3; grid-row: 2 / 3; margin-bottom: 0; margin-top: 5px; }
+        
+        #filterContainer {
+          grid-column: 1 / 3; grid-row: 3 / 4;
+          display: flex; overflow-x: auto; gap: 8px; padding-bottom: 5px;
+          scrollbar-width: none; 
+        }
+        #filterContainer::-webkit-scrollbar { display: none; } 
+        
+        .filter-btn { width: auto; white-space: nowrap; margin-bottom: 0; flex-shrink: 0; }
+        
+        .main { padding: 1.5rem 1rem; }
+        
+        .top-bar { flex-direction: column; gap: 1.25rem; align-items: stretch; margin-bottom: 1.5rem; }
+        
+        .date-info h2 { font-size: 24px; }
+        .date-controls { flex-wrap: wrap; gap: 10px; }
+        
+        .progress-wrap { text-align: left; width: 100%; }
+        .progress-wrap > div:last-child { width: 100% !important; }
+        
+        .view-tabs { display: flex; width: 100%; }
+        .tab-btn { flex: 1; text-align: center; }
+        
+        .stats { gap: 8px; }
+        .stat-card { padding: 1rem 0.5rem; text-align: center; }
+        .stat-num { font-size: 20px; }
+        
+        .add-section { padding: 1.25rem; }
+        .add-section > div { grid-template-columns: 1fr !important; }
+        
+        .slot-time { width: 65px; font-size: 12px; }
+        .slot-body { padding: 10px 12px; gap: 8px; }
+        .slot-title { font-size: 14px; }
+        
+        .calendar-grid { gap: 4px; padding: 10px; }
+        .cal-day-head { font-size: 9px; padding-bottom: 5px; }
+        .cal-num { font-size: 11px; }
+        .cal-cell { padding: 4px; }
+      }
     </style>
   </head>
   <body>
     <div class="layout">
       <aside class="sidebar">
-        <div class="brand"><div style="background:var(--accent); padding:5px; border-radius:8px;">🗓️</div><h1>Jadwal Ku</h1></div>
+        <div class="brand"><div style="background:var(--accent); padding:5px; border-radius:8px;">🗓️</div><h1>Jadwal Harian Ku</h1></div>
         <div class="nav-label">Filter</div>
         <div id="filterContainer">
-          <button class="filter-btn active" onclick="setFilter('semua', this)"><span>●</span> Semua <span id="cnt-semua" style="margin-left:auto">0</span></button>
+          <button class="filter-btn active" onclick="setFilter('semua', this)"><span>●</span> Semua <span id="cnt-semua" style="margin-left:auto; padding-left:10px;">0</span></button>
         </div>
-        <div class="nav-label">Sistem</div>
-        <button class="filter-btn" onclick="exportData()">📥 Ekspor Data</button>
-        <button class="filter-btn" onclick="document.getElementById('importFile').click()">📤 Impor Data</button>
-        <input type="file" id="importFile" style="display: none" onchange="importData(event)" />
+        
         <div class="sidebar-footer">
           <div class="theme-switch-wrapper"><span class="theme-switch-label" id="themeLabel">☀️ Terang</span><label class="switch"><input type="checkbox" id="themeCheckbox" onclick="toggleTheme()"><span class="slider"></span></label></div>
         </div>
@@ -143,9 +201,15 @@
           <div class="date-info">
             <h2 id="dateHeading">...</h2>
             <p id="dateSubtitle"></p>
-            <div style="display:flex; align-items:center; margin-top:10px;">
-              <button class="today-btn" style="margin-left:0; margin-right:10px;" onclick="changeDay(-1)">‹</button>
-              <div id="dayDots" style="display:flex; gap:10px;"></div>
+            
+            <!-- WIDGET CUACA -->
+            <div id="weatherWidget" style="margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--text2);">
+              <span id="weatherIcon" style="font-size: 16px;">🔄</span> <span id="weatherText">Memuat Cuaca...</span>
+            </div>
+
+            <div class="date-controls" style="display:flex; align-items:center; margin-top:12px; gap:8px;">
+              <button class="today-btn" onclick="changeDay(-1)">‹</button>
+              <div id="dayDots" style="display:flex; gap:8px;"></div>
               <button class="today-btn" onclick="changeDay(1)">›</button>
               <button class="today-btn" onclick="goToday()">Hari ini</button>
             </div>
@@ -176,13 +240,15 @@
               <select id="inCat" style="grid-column:1/-1; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--text);"></select>
               <div style="grid-column:1/-1; font-size:13px;"><input type="checkbox" id="inRecur"> Ulangi setiap minggu</div>
             </div>
-            <button class="submit-btn" style="width:100%; margin-top:15px; padding:10px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer;" onclick="addSlot()">+ Tambahkan Kegiatan</button>
+            <!-- TOMBOL SUBMIT (bisa berubah jadi tombol Edit) -->
+            <button id="submitBtn" class="submit-btn" style="width:100%; margin-top:15px; padding:10px; background:var(--accent); color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; transition:0.3s;" onclick="addOrUpdateSlot()">+ Tambahkan Kegiatan</button>
+            <button id="cancelEditBtn" style="display:none; width:100%; margin-top:8px; padding:10px; background:transparent; color:var(--text2); border:1px solid var(--border); border-radius:8px; cursor:pointer; font-weight:600;" onclick="cancelEdit()">Batalkan Edit</button>
           </div>
         </div>
 
         <div id="monthlyView" style="display: none;">
-          <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
-            <h3 id="calMonthTitle" style="margin: 0; color: var(--text-header);">April 2026</h3>
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; justify-content: space-between;">
+            <h3 id="calMonthTitle" style="margin: 0; color: var(--text-header);">...</h3>
             <div style="display: flex; gap: 8px;">
               <button class="today-btn" style="margin: 0; width: 30px; padding: 6px 0;" onclick="changeCalendarMonth(-1)">‹</button>
               <button class="today-btn" style="margin: 0; width: 30px; padding: 6px 0;" onclick="changeCalendarMonth(1)">›</button>
@@ -200,16 +266,49 @@
       let allSlots = JSON.parse(localStorage.getItem('agendaDB')) || {};
       let currentOffset = 0, activeFilter = "semua", isDark = false;
       let calendarDate = new Date();
+      
+      // State untuk fungsi Edit
+      let editingId = null;
+      let editingIsRecur = false;
+      let editingDoneStatus = false;
 
       function init() {
         const filterContainer = document.getElementById('filterContainer'), selectCat = document.getElementById('inCat');
         Object.keys(CATS).forEach(k => {
-          filterContainer.innerHTML += `<button class="filter-btn" onclick="setFilter('${k}', this)"><span style="color:${CATS[k].color}">●</span> ${CATS[k].label} <span id="cnt-${k}" style="margin-left:auto">0</span></button>`;
+          filterContainer.innerHTML += `<button class="filter-btn" onclick="setFilter('${k}', this)"><span style="color:${CATS[k].color}">●</span> ${CATS[k].label} <span id="cnt-${k}" style="margin-left:auto; padding-left:10px;">0</span></button>`;
           selectCat.innerHTML += `<option value="${k}">${CATS[k].label}</option>`;
         });
         const savedTheme = localStorage.getItem('themePref');
         if (savedTheme === 'dark') { document.getElementById("themeCheckbox").checked = true; toggleTheme(); }
-        updateDateInfo(); render();
+        
+        updateDateInfo(); 
+        render();
+        fetchWeather(); // Panggil API Cuaca saat inisialisasi
+      }
+
+      // === FUNGSI API CUACA (Open-Meteo) ===
+      async function fetchWeather() {
+        try {
+          // Menarik data cuaca (contoh koordinat default: Jakarta)
+          const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-6.2088&longitude=106.8456&current_weather=true');
+          const data = await res.json();
+          const temp = data.current_weather.temperature;
+          const code = data.current_weather.weathercode;
+          
+          // Menerjemahkan kode WMO ke Emoji
+          let icon = "🌤️";
+          if(code === 0) icon = "☀️";
+          else if(code > 0 && code <= 3) icon = "⛅";
+          else if(code >= 51 && code <= 67) icon = "🌧️";
+          else if(code >= 71 && code <= 77) icon = "❄️";
+          else if(code >= 95) icon = "⛈️";
+
+          document.getElementById('weatherIcon').textContent = icon;
+          document.getElementById('weatherText').textContent = `${temp}°C (Jakarta)`;
+        } catch (error) {
+          document.getElementById('weatherIcon').textContent = "⚠️";
+          document.getElementById('weatherText').textContent = "Gagal memuat cuaca";
+        }
       }
 
       function switchView(view) {
@@ -258,7 +357,6 @@
         
         for (let d = 1; d <= daysInMonth; d++) {
           const isTodayReal = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
-          
           html += `<div class="cal-cell ${isTodayReal?'today':''}" onclick="jumpToCalendarDate(${year}, ${month}, ${d})">
                     <span class="cal-num">${d}</span>
                   </div>`;
@@ -278,9 +376,20 @@
         render();
       }
 
+      function getDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
       function render() {
-        const list = document.getElementById("slotList"), key = String(currentOffset);
-        const slots = [...(allSlots[key] || []), ...(allSlots["recur_" + getDateForOffset(currentOffset).getDay()] || [])];
+        const list = document.getElementById("slotList");
+        const d = getDateForOffset(currentOffset);
+        const key = getDateKey(d);
+        const recurKey = "recur_" + d.getDay();
+        
+        const slots = [...(allSlots[key] || []), ...(allSlots[recurKey] || [])];
         const filtered = activeFilter === "semua" ? slots : slots.filter(s => s.cat === activeFilter);
         const sorted = filtered.sort((a,b) => a.time.localeCompare(b.time));
 
@@ -290,34 +399,118 @@
             <div class="slot-body">
               <div class="slot-line" style="background:${CATS[s.cat].color}"></div>
               <div class="slot-info"><div class="slot-title ${s.done?'done-text':''}">${s.title} ${s.isRecur?'🔄':''}</div></div>
-              <button style="background:none; border:none; cursor:pointer;" onclick="toggleDone(${s.id}, ${!!s.isRecur})">${s.done?'✅':'⭕'}</button>
-              <button style="background:none; border:none; cursor:pointer;" onclick="removeSlot(${s.id}, ${!!s.isRecur})">🗑️</button>
+              <!-- TOMBOL EDIT DITAMBAHKAN DI SINI -->
+              <button class="action-btn" onclick="prepareEdit(${s.id}, ${!!s.isRecur})" title="Edit">✏️</button>
+              <button class="action-btn" onclick="toggleDone(${s.id}, ${!!s.isRecur})" title="Selesai">${s.done?'✅':'⭕'}</button>
+              <button class="action-btn" onclick="removeSlot(${s.id}, ${!!s.isRecur})" title="Hapus">🗑️</button>
             </div>
-          </div>`).join("") : `<div style="text-align:center; padding:40px; color:var(--text3); border:1px dashed var(--border); border-radius:12px;">Kosong.</div>`;
+          </div>`).join("") : `<div style="text-align:center; padding:40px; color:var(--text3); border:1px dashed var(--border); border-radius:12px;">Belum ada jadwal.</div>`;
         
         updateStats(slots); renderDots(); initDragAndDrop();
       }
 
-      function addSlot() {
-        const title = document.getElementById("inTitle").value.trim(), isRecur = document.getElementById("inRecur").checked;
+      // === LOGIKA FITUR EDIT ===
+      function prepareEdit(id, isRecur) {
+        const d = getDateForOffset(currentOffset);
+        const key = isRecur ? "recur_" + d.getDay() : getDateKey(d);
+        const targetSlot = allSlots[key].find(x => x.id === id);
+        
+        if(!targetSlot) return;
+
+        // Isi form dengan data kegiatan yang dipilih
+        document.getElementById("inTitle").value = targetSlot.title;
+        document.getElementById("inTime").value = targetSlot.time;
+        document.getElementById("inDur").value = targetSlot.dur;
+        document.getElementById("inCat").value = targetSlot.cat;
+        document.getElementById("inRecur").checked = targetSlot.isRecur;
+
+        // Simpan state edit
+        editingId = id;
+        editingIsRecur = isRecur;
+        editingDoneStatus = targetSlot.done; // Ingat apakah tugas ini sudah selesai atau belum
+
+        // Ubah tampilan tombol
+        const btn = document.getElementById("submitBtn");
+        btn.textContent = "💾 Simpan Perubahan";
+        btn.style.background = "#2b8a5e"; // Warna berubah saat mode edit
+        
+        document.getElementById("cancelEditBtn").style.display = "block";
+
+        // Scroll halus ke arah form agar fokus ke pengeditan
+        document.querySelector('.add-section').scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function cancelEdit() {
+        editingId = null;
+        editingIsRecur = false;
+        
+        document.getElementById("inTitle").value = "";
+        
+        const btn = document.getElementById("submitBtn");
+        btn.textContent = "+ Tambahkan Kegiatan";
+        btn.style.background = "var(--accent)";
+        document.getElementById("cancelEditBtn").style.display = "none";
+      }
+
+      function addOrUpdateSlot() {
+        const title = document.getElementById("inTitle").value.trim();
+        const isRecur = document.getElementById("inRecur").checked;
         if(!title) return;
-        const newSlot = { id: Date.now(), time: document.getElementById("inTime").value, dur: document.getElementById("inDur").value, cat: document.getElementById("inCat").value, title, done: false, isRecur };
-        const key = isRecur ? "recur_" + getDateForOffset(currentOffset).getDay() : String(currentOffset);
-        if(!allSlots[key]) allSlots[key] = [];
-        allSlots[key].push(newSlot);
+
+        const d = getDateForOffset(currentOffset);
+        
+        if (editingId) {
+          // MODE EDIT: Hapus slot lama terlebih dahulu (berjaga-jaga jika status mingguan/isRecur berubah)
+          const oldKey = editingIsRecur ? "recur_" + d.getDay() : getDateKey(d);
+          allSlots[oldKey] = allSlots[oldKey].filter(x => x.id !== editingId);
+
+          // Masukkan data yang sudah diperbarui ke key yang sesuai
+          const newKey = isRecur ? "recur_" + d.getDay() : getDateKey(d);
+          if(!allSlots[newKey]) allSlots[newKey] = [];
+          allSlots[newKey].push({
+            id: editingId, // Pertahankan ID unik yang lama
+            time: document.getElementById("inTime").value,
+            dur: document.getElementById("inDur").value,
+            cat: document.getElementById("inCat").value,
+            title: title,
+            done: editingDoneStatus, // Pertahankan status centangnya
+            isRecur: isRecur
+          });
+          
+          cancelEdit(); // Reset form dan tombol
+        } else {
+          // MODE TAMBAH BARU
+          const newSlot = { 
+            id: Date.now(), 
+            time: document.getElementById("inTime").value, 
+            dur: document.getElementById("inDur").value, 
+            cat: document.getElementById("inCat").value, 
+            title: title, 
+            done: false, 
+            isRecur: isRecur 
+          };
+          const key = isRecur ? "recur_" + d.getDay() : getDateKey(d);
+          
+          if(!allSlots[key]) allSlots[key] = [];
+          allSlots[key].push(newSlot);
+          document.getElementById("inTitle").value = "";
+        }
+
         localStorage.setItem('agendaDB', JSON.stringify(allSlots));
-        document.getElementById("inTitle").value = ""; render();
+        render();
       }
 
       function toggleDone(id, isRecur) {
-        const key = isRecur ? "recur_" + getDateForOffset(currentOffset).getDay() : String(currentOffset);
+        const d = getDateForOffset(currentOffset);
+        const key = isRecur ? "recur_" + d.getDay() : getDateKey(d);
         const s = allSlots[key].find(x => x.id === id);
         if(s) s.done = !s.done;
         localStorage.setItem('agendaDB', JSON.stringify(allSlots)); render();
       }
 
       function removeSlot(id, isRecur) {
-        const key = isRecur ? "recur_" + getDateForOffset(currentOffset).getDay() : String(currentOffset);
+        const d = getDateForOffset(currentOffset);
+        const key = isRecur ? "recur_" + d.getDay() : getDateKey(d);
         allSlots[key] = allSlots[key].filter(x => x.id !== id);
         localStorage.setItem('agendaDB', JSON.stringify(allSlots)); render();
       }
@@ -357,8 +550,6 @@
       function goToday() { currentOffset = 0; updateDateInfo(); render(); }
       
       function setFilter(f, btn) { activeFilter = f; document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); render(); }
-      function exportData() { const blob = new Blob([JSON.stringify(allSlots)], {type: 'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'agenda.json'; a.click(); }
-      function importData(e) { const reader = new FileReader(); reader.onload = (ev) => { allSlots = JSON.parse(ev.target.result); localStorage.setItem('agendaDB', JSON.stringify(allSlots)); render(); }; reader.readAsText(e.target.files[0]); }
       
       function initDragAndDrop() {
         const list = document.getElementById('slotList');
